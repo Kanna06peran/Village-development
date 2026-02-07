@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper: Check if the requesting user has the isAdmin flag in their profile
+    function isAdmin() {
+      return request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // Rules for the 'users' collection (Resident Profiles & ID Verification)
+    match /users/{userId} {
+      // Allow users to manage their own data
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow Officers to read all profiles and perform verification updates
+      allow read, update: if isAdmin();
+    }
+
+    // Rules for the 'complaints' collection (Civic Reports)
+    match /complaints/{complaintId} {
+      // Allow authenticated creation
+      allow create: if request.auth != null;
+      
+      // Allow owners to read their reports, and Officers to see everything
+      allow read: if request.auth != null && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      
+      // Only Officers can update statuses or assign teams
+      allow update: if isAdmin();
+    }
+  }
+}

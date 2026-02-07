@@ -1,0 +1,9 @@
+{
+  "name": "Copy of Smart Village Connect",
+  "description": "A comprehensive community reporting tool for civic issues like streetlights, waste management, and emergency services.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation",
+    "microphone"
+  ]
+}
